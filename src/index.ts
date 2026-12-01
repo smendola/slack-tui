@@ -144,7 +144,7 @@ const chatSection = new BoxRenderable(renderer, {
 pane.add(chatSection);
 const heading = new TextRenderable(renderer, { content: "Select a conversation", height: 1, fg: "#9ccfd8" });
 const headingRow = new BoxRenderable(renderer, { flexDirection: "row", alignItems: "center", columnGap: 1, flexShrink: 0, backgroundColor: "#272735FF" });
-const headingPhoto = new BoxRenderable(renderer, { width: 4, height: 2, flexShrink: 0, visible: false });
+const headingPhoto = new BoxRenderable(renderer, { width: 5, height: 2, flexShrink: 0, visible: false });
 const headingPresence = new TextRenderable(renderer, { height: 1, visible: false, flexShrink: 0 });
 headingRow.add(headingPhoto);
 headingRow.add(heading);
@@ -645,13 +645,13 @@ function updateHeading(channel: Channel) {
   headingPhoto.visible = !!channel.is_im && settings.showProfilePhotos;
   if (!headingPhoto.visible) return;
   const initials = name.replace(/^@ /, "").trim().split(/\s+/).slice(0, 2).map(part => Array.from(part)[0]).join("").toUpperCase();
-  const fallback = new TextRenderable(renderer, { content: initials, width: 4, height: 2, fg: "#b8b8b8", bg: "#403d52", selectable: false });
+  const fallback = new TextRenderable(renderer, { content: initials, width: 5, height: 2, fg: "#b8b8b8", bg: "#403d52", selectable: false });
   headingPhoto.add(fallback);
   const url = channel.user && chat.avatars.get(channel.user);
   if (url) void avatarCache.get(url).then(bytes => {
     if (!bytes || closed || fallback.isDestroyed) return;
     const photo = new ImageRenderable(renderer, {
-      width: 4, height: 2, position: "absolute", fit: "fit",
+      width: 5, height: 2, position: "absolute", fit: "fit",
       onLoad: () => { if (!fallback.isDestroyed) fallback.visible = false; },
       onError: () => { if (!fallback.isDestroyed) fallback.visible = true; },
     });
