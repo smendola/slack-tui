@@ -21,13 +21,13 @@ test("navigation highlight moves independently of the open conversation color", 
       .find(part => part.text.includes(name))!;
     expect(span("Jack").fg.equals(RGBA.fromHex("#f6c177"))).toBe(true);
     expect(span("Jack").bg.equals(RGBA.fromHex("#191724"))).toBe(true);
-    expect(span("Mary").fg.equals(RGBA.fromHex("#e0def4"))).toBe(true);
+    expect(span("Mary").fg.equals(RGBA.fromHex("#bebdcf"))).toBe(true);
     expect(span("Mary").bg.equals(RGBA.fromHex("#403d52"))).toBe(true);
     expect(screen.captureCharFrame()).toContain("▶ Mary");
     screen.mockInput.pressEnter();
     await screen.renderOnce();
     expect(span("Mary").fg.equals(RGBA.fromHex("#f6c177"))).toBe(true);
-    expect(span("Jack").fg.equals(RGBA.fromHex("#e0def4"))).toBe(true);
+    expect(span("Jack").fg.equals(RGBA.fromHex("#bebdcf"))).toBe(true);
   } finally {
     await screen.dispose();
   }

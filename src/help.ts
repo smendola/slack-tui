@@ -72,7 +72,7 @@ const guide = `## Navigation
 
 export function createHelpScreen(context: RenderContext, close: () => void) {
   const syntaxStyle = SyntaxStyle.fromStyles({
-    default: { fg: "#e0def4" },
+    default: { fg: "#bebdcf" },
     "markup.heading.2": { fg: "#9ccfd8", bold: true, underline: true },
     "markup.strong": { fg: "#ffffff", bold: true },
     "markup.link": { fg: "#9ccfd8", underline: true },

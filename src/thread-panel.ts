@@ -54,7 +54,7 @@ export class ThreadPanel {
     });
     this.title = new TextRenderable(renderer, { content: "Thread", flexGrow: 1, minWidth: 0, fg: "#9ccfd8" });
     header.add(this.title);
-    header.add(button(renderer, "×", () => this.close(), { background: "#272735FF", foreground: "#e0def4" }));
+    header.add(button(renderer, "×", () => this.close(), { background: "#272735FF", foreground: "#bebdcf" }));
     this.pane.add(header);
     this.scroll = new ScrollBoxRenderable(renderer, {
       flexGrow: 1, minHeight: 0, scrollX: false, stickyScroll: true, stickyStart: "bottom",

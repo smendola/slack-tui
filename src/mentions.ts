@@ -61,7 +61,7 @@ export function createMentionPicker(context: RenderContext, parent: BoxRenderabl
       const [id, name] = matches[index]!;
       box.add(new TextRenderable(context, {
         content: ` ${index === selected ? "›" : " "} @${name} · ${id}`,
-        height: 1, selectable: false, fg: "#e0def4",
+        height: 1, selectable: false, fg: "#bebdcf",
         bg: index === selected ? "#505064FF" : "#272735FF",
         onMouseDown(event) {
           if (event.button !== 0) return;

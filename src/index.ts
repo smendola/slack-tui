@@ -116,7 +116,7 @@ const search = new InputRenderable(renderer, {
 sidebar.add(search);
 const menu = new ChannelSelect(renderer, {
   width: "100%", flexGrow: 1, minHeight: 0, options: [], showDescription: false,
-  backgroundColor: "#191724", textColor: "#e0def4", selectedBackgroundColor: "#403d52",
+  backgroundColor: "#191724", textColor: "#bebdcf", selectedBackgroundColor: "#403d52",
   selectedTextColor: "#f6c177",
 });
 sidebar.add(menu);
@@ -172,7 +172,7 @@ function clearMessages() {
 }
 function showMessageStatus(content: string) {
   clearMessages();
-  messages.add(new TextRenderable(renderer, { content, fg: "#e0def4" }));
+  messages.add(new TextRenderable(renderer, { content, fg: "#bebdcf" }));
 }
 const composerSection = new BoxRenderable(renderer, {
   flexDirection: "column", flexShrink: 0, border: true, borderColor: "#524f67",
@@ -324,7 +324,7 @@ function toggleReactionPalette(message: Message, picker: BoxRenderable, notice: 
   for (const name of paletteNames) {
     const index = choices.length;
     const choice = button(renderer, reactionIcon(name), () => choose(name),
-      { background: "#272735FF", hover: "#505064FF", foreground: "#e0def4" });
+      { background: "#272735FF", hover: "#505064FF", foreground: "#bebdcf" });
     choice.onMouseOver = () => highlight(index);
     choice.onMouseOut = () => highlight(highlighted);
     choices.push(choice);
@@ -519,7 +519,7 @@ const settingsScreen = new BoxRenderable(renderer, {
 root.add(settingsScreen);
 const photosRow = new BoxRenderable(renderer, { flexDirection: "row", height: 2, columnGap: 1 });
 settingsScreen.add(photosRow);
-photosRow.add(new TextRenderable(renderer, { content: "Show profile photos:", fg: "#e0def4" }));
+photosRow.add(new TextRenderable(renderer, { content: "Show profile photos:", fg: "#bebdcf" }));
 const photosSetting = button(renderer, "", toggleProfilePhotos);
 photosRow.add(photosSetting);
 const settingsNotice = new TextRenderable(renderer, { content: "", fg: "#908caa", wrapMode: "word" });
@@ -748,7 +748,7 @@ function updateSidebar(preferredId = selected?.id) {
   sidebar.title = query ? `Matches (${channels.length})` : `${showAll ? "All" : "Active"} (${channels.length})`;
   for (const { tab, isDM } of sidebarTabs) {
     tab.bg = isDM === showDMs ? "#403d52" : "#191724";
-    tab.fg = isDM === showDMs ? "#f6c177" : "#e0def4";
+    tab.fg = isDM === showDMs ? "#f6c177" : "#bebdcf";
   }
   menu.options = channels.map(channel => ({ name: channelName(channel, chat.users), description: "", value: channel }));
   const index = channels.findIndex(channel => channel.id === preferredId);
@@ -1019,7 +1019,7 @@ function renderMessageList(items: Message[], messages: BoxRenderable, inThread =
       header.add(trash);
     }
     textColumn.add(new TextRenderable(renderer, {
-      width: "100%", flexShrink: 0, fg: "#e0def4", wrapMode: "word",
+      width: "100%", flexShrink: 0, fg: "#bebdcf", wrapMode: "word",
       content: messageContent(message, chat.users, files ? `\n${files}` : ""),
     }));
     for (const source of images) {
@@ -1065,7 +1065,7 @@ function renderMessageList(items: Message[], messages: BoxRenderable, inThread =
         const mine = !!ownUserId && !!reaction.users?.includes(ownUserId);
         const label = `${reactionIcon(reaction.name)} ${reaction.count}${mine ? " ✓" : ""}`;
         reactions.add(button(renderer, label, () => { void react(message, reaction.name, !mine, notice, inThread); },
-          { background: "#272735FF", hover: "#505064FF", foreground: "#e0def4" }));
+          { background: "#272735FF", hover: "#505064FF", foreground: "#bebdcf" }));
       }
       const picker = new BoxRenderable(renderer, {
         flexDirection: "row", width: 2, height: 1, flexShrink: 0, overflow: "visible",

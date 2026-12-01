@@ -1,7 +1,8 @@
 // Agent sessions: OC:x13-cachy:sal:ses_df58f4884ffeQ73n6oD4HRDj22 Edited
 import { SelectRenderable, RGBA, TextAttributes, NativeImage, type OptimizedBuffer, type MouseEvent } from "@opentui/core";
 
-const normal = RGBA.fromHex("#e0def4");
+const normal = RGBA.fromHex("#bebdcf");
+const unread = RGBA.fromHex("#eae8ff");
 const selected = RGBA.fromHex("#f6c177");
 const background = RGBA.fromHex("#191724");
 const highlight = RGBA.fromHex("#403d52");
@@ -67,7 +68,7 @@ export class ChannelSelect extends SelectRenderable {
       if (focused) buffer.fillRect(x, y + row, width, 1, bg);
       buffer.pushScissorRect(x + 1, y + row, Math.max(0, width - 1 - Number(scrolls)), 1);
       const attributes = option.value?.unread ? TextAttributes.BOLD : 0;
-      const color = active ? selected : normal;
+      const color = active ? selected : option.value?.unread ? unread : normal;
       buffer.drawText(focused ? "▶ " : "  ", x + 1, y + row, color, bg);
       if (option.value?.is_im) {
         let left = x + 3;
