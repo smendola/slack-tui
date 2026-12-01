@@ -1,0 +1,13 @@
+<!-- Original artwork. MIT License; Copyright (c) 2026 Salvatore Mendola.
+     OC:x13-cachy:sal:ses_dd0be23b8ffer1X6SvmzjBQKzB Created -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <g fill="none" stroke="#e0def4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M36 12a23 23 0 1 0 15 25"/>
+    <path d="M19 36q10 13 20 0"/>
+    <path d="M49 6v18M40 15h18"/>
+  </g>
+  <g fill="#e0def4">
+    <ellipse cx="21" cy="27" rx="2.5" ry="3"/>
+    <ellipse cx="36" cy="27" rx="2.5" ry="3"/>
+  </g>
+</svg>
