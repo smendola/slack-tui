@@ -5,7 +5,7 @@
 import {
   BoxRenderable, TextRenderable, ScrollBoxRenderable, InputRenderable,
   SelectRenderableEvents, TextareaRenderable, createCliRenderer,
-  StyledText, bg, fg, BorderChars, ImageRenderable, NativeImage, createHostClipboard, type HostClipboardService,
+  StyledText, bg, fg, italic, t, BorderChars, ImageRenderable, NativeImage, createHostClipboard, type HostClipboardService,
   createClipboard, createRendererClipboardAdapter, type ClipboardService, type Selection,
 } from "@opentui/core";
 import { Slack, Demo, channelName, displayText, isSidebarActive, laterTimestamp, messageText, updateReaction, type Channel, type Message } from "./slack";
@@ -422,7 +422,7 @@ function openDelete(message: Message, inThread: boolean) {
   const text = messageText(message, chat.users) || message.files?.[0]?.name || "(no text)";
   const chars = Array.from(text);
   const count = currentMessages.find(item => item.ts === message.ts)?.reply_count ?? message.reply_count ?? 0;
-  deletePreview.content = `${chars.slice(0, 100).join("").replace(/\s+/g, " ")}${chars.length > 100 ? "…" : ""}\n${count} ${count === 1 ? "reply" : "replies"}`;
+  deletePreview.content = t`${chars.slice(0, 300).join("").replace(/\s+/g, " ")}${chars.length > 300 ? "…" : ""}\n${italic(`↳ ${count} ${count === 1 ? "reply" : "replies"}`)}`;
   body.visible = false;
   deleteScreen.visible = true;
   updateFooter();
@@ -1010,11 +1010,10 @@ function renderMessageList(items: Message[], messages: BoxRenderable, inThread =
       content: new StyledText([bg("#444444")(fg("#b8b8b8")(` ${name}  ${time} `))]),
     }));
     if (ownUserId && message.user === ownUserId && message.text && !message.files?.some(file => file.previewBytes)) {
-      header.add(button(renderer, "✎", () => openEdit(message, inThread), messageActionColors));
+      header.add(button(renderer, "🖊️", () => openEdit(message, inThread), messageActionColors));
     }
     if (chat.canDelete(message)) {
-      // Use the base trash glyph: terminals disagree on the width of its emoji variant.
-      const trash = button(renderer, "🗑", () => openDelete(message, inThread), messageActionColors);
+      const trash = button(renderer, "✖️", () => openDelete(message, inThread), { ...messageActionColors, foreground: "#df2020" });
       trash.width = 4;
       trash.flexShrink = 0;
       header.add(trash);

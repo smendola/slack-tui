@@ -87,6 +87,9 @@ export class ChannelSelect extends SelectRenderable {
         buffer.drawText(presence === "active" ? "●" : presence === "away" ? "○" : "·",
           left, y + row, presence === "active" ? online : away, bg);
         buffer.drawText(` ${name}`, left + 1, y + row, color, bg, attributes);
+      } else if (option.name.startsWith("🔒 ")) {
+        buffer.drawText("🔒", x + 3, y + row, color, bg);
+        buffer.drawText(option.name.slice("🔒 ".length), x + 5, y + row, color, bg, attributes);
       } else {
         buffer.drawText(option.name, x + 3, y + row, color, bg, attributes);
       }
