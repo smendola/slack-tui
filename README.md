@@ -9,6 +9,53 @@ The interface includes user avatars, a draggable pane split, and an expandable
 multiline composer.
 Threads open alongside the channel, with live replies and independent drafts.
 
+## Privacy
+
+**slack-tui does not collect data for its developer or phone home to a
+developer-operated service.** It has no analytics, telemetry, advertising, or
+automatic crash reporting. Your credentials, messages, files, and usage activity
+are not sent to the project's maintainer.
+
+The app runs on your machine and processes Slack data locally to provide its chat
+features. It connects directly to Slack to authenticate, receive messages and
+workspace information, and perform actions such as sending messages, uploading
+files, adding reactions, and marking conversations read. Slack's own policies and
+your workspace's settings govern data held by Slack.
+
+### Network connections
+
+- **Slack:** API requests, live events, authentication, and file transfers.
+- **Images:** displaying avatars and message images can automatically download
+  them from URLs supplied in Slack content, including third-party image hosts
+  and CDNs. These hosts receive normal connection information, such as your IP
+  address and the requested URL. Slack authorization headers are not sent to
+  external image hosts.
+- **Installation:** the installer downloads releases from GitHub. Installing
+  from source also downloads dependencies from package registries.
+- **Links:** opening a link in your browser connects to the destination website.
+
+### Local storage and your controls
+
+Credentials, preferences, and connection metadata (such as workspace, user, and
+last-opened conversation identifiers) are stored locally under
+`~/.config/slack-tui`, or `$XDG_CONFIG_HOME/slack-tui` if configured. Credentials
+are stored as plaintext with owner-only file permissions; the app does not
+encrypt them. The app-configuration token used during setup is not saved.
+
+Messages, unsent drafts, and downloaded image previews are held in memory rather
+than saved as a persistent message archive. Clipboard features access your
+clipboard when you paste or copy content.
+
+To remove the app's saved local data, close it and delete its configuration
+directory. Revoke its authorization in Slack to invalidate access, and remove
+the workspace app if it is no longer needed. Deleting local data does not delete
+messages or files already sent to Slack. Profile photos can be disabled in
+settings; this does not disable message-image downloads.
+
+For privacy questions, use the
+[project's GitHub issues](https://github.com/smendola/slack-tui/issues).
+Issues are public: do not include tokens, private messages, or other sensitive data.
+
 ## Getting started
 
 On Linux (glibc) or macOS, Intel x64 or ARM64, install the latest GitHub Release:
