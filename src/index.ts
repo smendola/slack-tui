@@ -996,9 +996,9 @@ function renderMessageList(items: Message[], messages: BoxRenderable, inThread =
     let avatarColumn: BoxRenderable | undefined;
     let fallback: TextRenderable | undefined;
     if (settings.showProfilePhotos) {
-      avatarColumn = new BoxRenderable(renderer, { width: 4, height: 2, flexShrink: 0 });
+      avatarColumn = new BoxRenderable(renderer, { width: 5, height: 2, flexShrink: 0 });
       const initials = name.trim().split(/\s+/).slice(0, 2).map(part => Array.from(part)[0] ?? "").join("").toUpperCase();
-      fallback = new TextRenderable(renderer, { content: initials, width: 4, height: 2, fg: "#b8b8b8", bg: "#403d52", selectable: false });
+      fallback = new TextRenderable(renderer, { content: initials, width: 5, height: 2, fg: "#b8b8b8", bg: "#403d52", selectable: false });
       avatarColumn.add(fallback);
       row.add(avatarColumn);
     }
@@ -1094,7 +1094,7 @@ function renderMessageList(items: Message[], messages: BoxRenderable, inThread =
       void avatarCache.get(url).then(bytes => {
         if (!bytes || closed || row.isDestroyed) return;
         const avatar = new ImageRenderable(renderer, {
-          width: 4, height: 2, position: "absolute", top: 0, left: 0, fit: "fit",
+          width: 5, height: 2, position: "absolute", top: 0, left: 0, fit: "fit",
           onLoad: () => { if (!closed && !row.isDestroyed) initialsFallback.visible = false; },
           onError: () => { if (!closed && !row.isDestroyed) initialsFallback.visible = true; },
         });
