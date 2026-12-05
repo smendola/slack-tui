@@ -1009,7 +1009,8 @@ function renderMessageList(items: Message[], messages: BoxRenderable, inThread =
       wrapMode: "word", marginRight: 1,
       content: new StyledText([bg("#444444")(fg("#b8b8b8")(` ${name}  ${time} `))]),
     }));
-    if (ownUserId && message.user === ownUserId && message.text && !message.files?.some(file => file.previewBytes)) {
+    const isOwnMessage = !!ownUserId && message.user === ownUserId;
+    if (isOwnMessage && message.text && !message.files?.some(file => file.previewBytes)) {
       header.add(button(renderer, "🖊️", () => openEdit(message, inThread), messageActionColors));
     }
     if (chat.canDelete(message)) {
@@ -1087,7 +1088,9 @@ function renderMessageList(items: Message[], messages: BoxRenderable, inThread =
     }
     row.add(textColumn);
     messages.add(row);
-    const url = message.icons?.image_48 || message.bot_profile?.icons?.image_72 || message.bot_profile?.icons?.image_48 || chat.avatars.get(message.user ?? "");
+    const profilePhoto = chat.avatars.get(message.user ?? "");
+    const url = isOwnMessage ? profilePhoto
+      : message.icons?.image_48 || message.bot_profile?.icons?.image_72 || message.bot_profile?.icons?.image_48 || profilePhoto;
     if (url && avatarColumn && fallback) {
       const avatarTarget = avatarColumn;
       const initialsFallback = fallback;
