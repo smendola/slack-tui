@@ -222,7 +222,7 @@ export class Slack implements Chat {
     await this.call("chat.update", { channel, ts, text });
   }
   canDelete(message: Message) {
-    return !!this.userId && message.user === this.userId && !message.bot_id
+    return !!this.userId && message.user === this.userId
       && (!this.grantedScopes || this.grantedScopes.has("chat:write"))
       && !message.files?.some(file => file.previewBytes);
   }
@@ -373,7 +373,7 @@ export class Demo implements Chat {
     message.text = text;
   }
   async markRead(_channel: string, _ts: string) {}
-  canDelete(message: Message) { return message.user === "you" && !message.bot_id; }
+  canDelete(message: Message) { return message.user === "you"; }
   async deleteMessage(channel: string, ts: string) {
     const messages = this.messages.get(channel) ?? [];
     const message = messages.find(item => item.ts === ts);

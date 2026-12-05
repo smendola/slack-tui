@@ -4,6 +4,20 @@ import { Slack, displayText, messageText, channelName, compactName, isSidebarAct
 const originalFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = originalFetch; });
 
+test("Delete follows the signed-in author even when a message has bot metadata", async () => {
+  globalThis.fetch = (async (input: unknown) => {
+    const data = new URL(String(input)).pathname === "/api/auth.test"
+      ? { user_id: "UME" } : { members: [] };
+    return Response.json({ ok: true, ...data }, { headers: { "x-oauth-scopes": "chat:write" } });
+  }) as typeof fetch;
+  const slack = new Slack("test");
+  await slack.connect();
+  const message = { ts: "1.000001", bot_id: "BAPP" };
+  expect(slack.canDelete({ ...message, user: "UME" })).toBe(true);
+  expect(slack.canDelete({ ...message, user: "UOTHER" })).toBe(false);
+  expect(slack.canDelete(message)).toBe(false);
+});
+
 test("thread image uploads include the parent timestamp when completing the upload", async () => {
   let completed = false;
   globalThis.fetch = (async (input: unknown, init?: RequestInit) => {
