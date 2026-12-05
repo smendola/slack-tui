@@ -8,6 +8,8 @@ mkdir -p dist
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 cp package.json bun.lock LICENSE slack-app.yaml "$stage/"
+version=$(git describe --tags --match 'v[0-9]*' --always --dirty 2>/dev/null || bun -p 'require("./package.json").version')
+printf '%s\n' "$version" > "$stage/VERSION"
 cp -R assets src "$stage/"
 find "$stage/src" -name '*.test.ts' -delete
 cp "$(command -v bun)" "$stage/bun"

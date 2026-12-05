@@ -82,6 +82,10 @@ launcher into `~/.local/bin`. It needs no sudo, shell profile changes, Bun insta
 or Slack credentials. Rerun it to update. To uninstall, remove the launcher and
 `~/.local/lib/slack-tui`; credentials and settings are stored separately.
 
+To build and install your current checkout, run `./install.sh --local` from the
+repository with Bun installed. It installs to the same location and includes
+uncommitted source changes; no GitHub release is needed.
+
 ### Running from source
 
 Install Bun, then:

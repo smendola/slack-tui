@@ -19,6 +19,7 @@ export PATH="$tmp/tools:$PATH"
 cd "$tmp"
 sh "$repo/install.sh"
 app="$HOME/.local/bin/slack-tui"
+test -n "$("$app" --version)"
 "$app" setup --help | grep -F 'slack-tui setup --socket'
 if "$app" </dev/null > first-launch.log 2>&1; then exit 1; fi
 grep -F 'Run slack-tui setup in an interactive terminal' first-launch.log

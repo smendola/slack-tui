@@ -9,6 +9,7 @@ export SLACK_TUI_INSTALLED=1
 case ${1-} in
   setup) shift; exec "$root/bun" --no-env-file "$root/src/setup.ts" "$@" ;;
   --demo|'') exec "$root/bun" --no-env-file "$root/src/index.ts" "$@" ;;
-  --help|-h) echo 'Usage: slack-tui [--demo | setup [--help]]' ;;
+  --version) cat "$root/VERSION" ;;
+  --help|-h) echo 'Usage: slack-tui [--version | --demo | setup [--help]]' ;;
   *) echo 'Unknown command. Run slack-tui --help.' >&2; exit 1 ;;
 esac
