@@ -24,4 +24,5 @@ test -n "$("$app" --version)"
 if "$app" </dev/null > first-launch.log 2>&1; then exit 1; fi
 grep -F 'Run slack-tui setup in an interactive terminal' first-launch.log
 if CORRUPT=1 sh "$repo/install.sh"; then exit 1; fi
-"$app" --help
+"$app" --help | grep -F 'slack-tui setup --reauth PORT'
+"$app" setup --help | grep -F 'slack-tui setup --reauth PORT'

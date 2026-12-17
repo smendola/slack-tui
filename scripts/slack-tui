@@ -10,6 +10,9 @@ case ${1-} in
   setup) shift; exec "$root/bun" --no-env-file "$root/src/setup.ts" "$@" ;;
   --demo|'') exec "$root/bun" --no-env-file "$root/src/index.ts" "$@" ;;
   --version) cat "$root/VERSION" ;;
-  --help|-h) echo 'Usage: slack-tui [--version | --demo | setup [--help]]' ;;
+  --help|-h)
+    echo 'Usage: slack-tui [--version | --demo | setup [options]]'
+    echo
+    exec "$root/bun" --no-env-file "$root/src/setup.ts" --help ;;
   *) echo 'Unknown command. Run slack-tui --help.' >&2; exit 1 ;;
 esac

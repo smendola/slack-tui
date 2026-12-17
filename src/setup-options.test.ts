@@ -2,6 +2,16 @@ import { expect, test } from "bun:test";
 import { setupAction, setupManifest, setupOptions } from "./setup-options";
 import type { Manifest } from "./oauth";
 
+test("reauth uses the existing app and requires a registered port", () => {
+  const options = setupOptions(["--reauth", "8765"]);
+  expect(options.reauthPort).toBe(8765);
+  expect(setupAction(options, { token: "xoxp-old", clientId: "123", appId: "A123" })).toBe("reauth");
+  expect(() => setupAction(options)).toThrow("saved Slack app ID");
+  for (const args of [[], ["0"], ["65536"], ["--new-app"], ["8765", "--socket"]]) {
+    expect(() => setupOptions(["--reauth", ...args])).toThrow("--reauth PORT");
+  }
+});
+
 test("setup includes Socket Mode by default and resumes partial authorization", () => {
   const options = setupOptions([]);
   expect(options.noSocket).toBe(false);

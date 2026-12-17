@@ -114,11 +114,13 @@ export async function setup(args: string[]) {
   if (options.help) {
     console.log(`${setupCommand} [--new-app] [--no-socket]
 ${setupCommand} --socket
+${setupCommand} --reauth PORT
 
 Default: use the saved connection or create an app on first setup.
 If user authorization is saved but Socket Mode is missing, setup resumes the live-events step.
 Creating an app requires a Slack app configuration access token and a browser on this machine.
 
+--reauth PORT: sign in again using the existing app's localhost port from OAuth & Permissions → Redirect URLs.
 --new-app: create another Slack app and switch the local connection to it. Any existing Slack app remains in the workspace.
 --no-socket: skip Socket Mode setup; does not remove an existing app-level token.
 --socket: add or repair Socket Mode for the existing connection without creating an app.`);
@@ -144,38 +146,26 @@ Creating an app requires a Slack app configuration access token and a browser on
       console.log(`Setup complete. Run ${startCommand} and look for LIVE in the title.`);
       return;
     }
-    if (options.newApp) {
-      console.log("This creates another Slack app. Your existing app will remain in the workspace. Only the local connection changes after authorization.");
-    } else {
-      const pending = await pendingApp();
-      if (pending !== undefined) throw new Error(`A previous setup created a Slack app but did not finish. Open https://api.slack.com/apps/${encodeURIComponent(pending)}/oauth and follow the README's manual setup steps, or run ${setupCommand} --new-app to create another app.`);
-    }
-    console.log("This wizard will create the Slack app for you. Do not click Create New App.");
-    console.log("Run this command on the same machine as your browser. Setup uses a local OAuth callback.");
-    console.log("\nFirst, give the wizard permission to create an app in your workspace:");
-    console.log("  1. Open https://api.slack.com/apps and sign in if needed.");
-    console.log("  2. Below the app list, find Your App Configuration Tokens.");
-    console.log("  3. Click Generate Token and select the workspace where you want to use slack-tui.");
-    console.log("  4. Copy the generated access token (not the refresh token).");
-    console.log("  5. Return here, paste it into the masked prompt, and press Enter.");
-    console.log("\nThen the wizard will create the app and open Slack's permission-approval page.");
-    console.log("The configuration token will not be saved.\n");
-    openBrowser("https://api.slack.com/apps");
-    const configToken = await readSecret(signal);
-    if (!configToken) throw new Error("No configuration token supplied.");
     const manifest = setupManifest(Bun.YAML.parse(await Bun.file(new URL("slack-app.yaml", root)).text()) as Manifest, options);
-    callback = startCallback();
+    const configToken = action === "create" ? await configurationToken(options.newApp, signal) : undefined;
+    callback = startCallback(options.reauthPort);
     const redirect = `http://localhost:${callback.port}/oauth/callback`;
-    const pkce = createPKCE();
     console.log(`Listening for Slack authorization at ${redirect}`);
-    manifest.oauth_config.redirect_urls = [redirect];
-    manifest.oauth_config.pkce_enabled = true;
-    console.log("Creating app with the permissions in slack-app.yaml…");
-    await mkdir(configDirectory, { recursive: true, mode: 0o700 });
-    app = await slackRequest<App>("apps.manifest.create", { manifest: JSON.stringify(manifest) }, `Bearer ${configToken}`, signal);
-    if (app.app_id) await writeFile(pendingPath, app.app_id, { mode: 0o600 });
-    if (!app.app_id || !app.credentials?.client_id) throw new Error("Slack returned incomplete app credentials.");
-    console.log(`Created app ${app.app_id}. Approve access in your browser (workspace admin approval may be required).`);
+    if (action === "reauth" && existing?.appId && existing.clientId) {
+      app = { app_id: existing.appId, credentials: { client_id: existing.clientId } };
+      console.log(`Approve access for existing app ${app.app_id} in your browser.`);
+    } else {
+      if (!configToken) throw new Error("No configuration token supplied.");
+      manifest.oauth_config.redirect_urls = [redirect];
+      manifest.oauth_config.pkce_enabled = true;
+      console.log("Creating app with the permissions in slack-app.yaml…");
+      await mkdir(configDirectory, { recursive: true, mode: 0o700 });
+      app = await slackRequest<App>("apps.manifest.create", { manifest: JSON.stringify(manifest) }, `Bearer ${configToken}`, signal);
+      if (app.app_id) await writeFile(pendingPath, app.app_id, { mode: 0o600 });
+      if (!app.app_id || !app.credentials?.client_id) throw new Error("Slack returned incomplete app credentials.");
+      console.log(`Created app ${app.app_id}. Approve access in your browser (workspace admin approval may be required).`);
+    }
+    const pkce = createPKCE();
     const url = authorizationURL(app, redirect, callback.state, manifest.oauth_config.scopes.user, pkce.challenge);
     console.log(`\n${url}\n`);
     openBrowser(url);
@@ -184,10 +174,17 @@ Creating an app requires a Slack app configuration access token and a browser on
     const credentials = await exchangeUserToken(app, result.code!, redirect, manifest.oauth_config.scopes.user, pkce.verifier, signal);
     const identity = await slackRequest<{ team: string; user: string }>("auth.test", {}, `Bearer ${credentials.token}`, signal);
     credentials.appId = app.app_id;
-    await saveUserToken(credentialsPath, credentials.token, { ...credentials, appToken: "" });
+    if (action === "reauth") {
+      const latest = await loadCredentials();
+      if (!latest || latest.appId !== app.app_id || latest.clientId !== credentials.clientId || latest.token !== existing?.token) {
+        throw new Error("Saved Slack connection changed during sign-in. Restart before trying again.");
+      }
+    }
+    await saveUserToken(credentialsPath, credentials.token, { ...credentials, appToken: action === "reauth" ? undefined : "" });
     saved = true;
-    await rm(pendingPath, { force: true });
+    if (action === "create") await rm(pendingPath, { force: true });
     console.log(`Connected to ${identity.team} as ${identity.user}. Saved credentials to ${credentialsPath} (owner-only permissions).`);
+    if (action === "reauth") return;
     await callback.stop();
     callback = undefined;
     if (!options.noSocket) {
@@ -204,11 +201,32 @@ Creating an app requires a Slack app configuration access token and a browser on
     process.off("SIGINT", cancel);
     process.off("SIGTERM", cancel);
     await callback?.stop();
-    if (app?.app_id && !saved) {
+    if (action === "create" && app?.app_id && !saved) {
       console.log(`App ${app.app_id} was created but setup did not finish. Existing credentials were not changed.`);
       console.log(`Install it manually at https://api.slack.com/apps/${app.app_id}/oauth or run ${setupCommand} --new-app to create another app.`);
     }
   }
+}
+
+async function configurationToken(newApp: boolean, signal: AbortSignal) {
+    if (newApp) {
+      console.log("This creates another Slack app. Your existing app will remain in the workspace. Only the local connection changes after authorization.");
+    } else {
+      const pending = await pendingApp();
+      if (pending !== undefined) throw new Error(`A previous setup created a Slack app but did not finish. Open https://api.slack.com/apps/${encodeURIComponent(pending)}/oauth and follow the README's manual setup steps, or run ${setupCommand} --new-app to create another app.`);
+    }
+    console.log("This wizard will create the Slack app for you. Do not click Create New App.");
+    console.log("Run this command on the same machine as your browser. Setup uses a local OAuth callback.");
+    console.log("\nFirst, give the wizard permission to create an app in your workspace:");
+    console.log("  1. Open https://api.slack.com/apps and sign in if needed.");
+    console.log("  2. Below the app list, find Your App Configuration Tokens.");
+    console.log("  3. Click Generate Token and select the workspace where you want to use slack-tui.");
+    console.log("  4. Copy the generated access token (not the refresh token).");
+    console.log("  5. Return here, paste it into the masked prompt, and press Enter.");
+    console.log("\nThen the wizard will create the app and open Slack's permission-approval page.");
+    console.log("The configuration token will not be saved.\n");
+    openBrowser("https://api.slack.com/apps");
+    return readSecret(signal);
 }
 
 if (import.meta.main) await setup(process.argv.slice(2)).catch(error => {

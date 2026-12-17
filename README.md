@@ -148,8 +148,10 @@ Setup uses OAuth with PKCE and a temporary localhost callback. The configuration
 token is not saved. Credentials are written with owner-only permissions outside
 the project directory. `XDG_CONFIG_HOME` overrides the default `~/.config` directory.
 If Slack issues expiring credentials, the client saves and refreshes them automatically.
-If authorization expires and refresh is no longer possible, update your saved user
-token or use `bun run setup --new-app` to connect through a new Slack app.
+For `invalid_refresh_token`, close the local clients. Open your existing app's
+**OAuth & Permissions → Redirect URLs** and find `http://localhost:PORT/oauth/callback`.
+Run `bun run setup --reauth PORT` with that number, approve in the browser on
+this machine, then run `bun start`. This keeps the saved Socket Mode token.
 
 ### Setup options and recovery
 

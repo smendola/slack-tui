@@ -1369,4 +1369,9 @@ try {
     else if (channels.length) report("No active conversations here · Ctrl+L: show all · Ctrl+D: DMs/channels");
     else report("No conversations found for this user.");
   }
-} catch (error) { report(`${String(error)} · Check token/scopes, then restart.`); }
+} catch (error) {
+  const hint = String(error).includes("invalid_refresh_token") && credentials?.appId && credentials.clientId
+    ? `Run ${setupCommand} --reauth PORT · Find PORT at https://api.slack.com/apps/${credentials.appId}/oauth → Redirect URLs`
+    : "Check token/scopes, then restart.";
+  report(`${String(error)} · ${hint}`);
+}
